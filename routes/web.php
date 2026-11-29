@@ -54,6 +54,11 @@ Route::post('/logout', [LoginController::class, 'salir'])
     ->middleware('auth')
     ->name('logout');
 
+// Cada rol vuelve a su página inicial correcta al entrar directamente a /panel.
+Route::get('/panel', DashboardController::class)
+    ->middleware('auth')
+    ->name('dashboard');
+
 /*
 |--------------------------------------------------------------------------
 | Portal del cliente
@@ -125,6 +130,5 @@ Route::middleware(['auth', 'rol:PROPIETARIO,ADMINISTRADOR,EMPLEADO'])
 Route::middleware(['auth', 'rol:PROPIETARIO,ADMINISTRADOR'])
     ->prefix('panel')
     ->group(function () {
-        Route::get('/', DashboardController::class)->name('dashboard');
         Route::resource('usuarios', UsuarioController::class)->except(['show', 'destroy']);
     });

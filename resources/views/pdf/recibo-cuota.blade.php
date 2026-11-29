@@ -20,7 +20,16 @@
         <td>Cuota {{ $cuota->numero_cuota }} de {{ $cuota->financiamiento->cantidad_cuotas }} &mdash;
             {{ $venta->vehiculo->descripcion_corta }}</td></tr>
     <tr><th>Vencimiento</th><td>{{ $cuota->fecha_vencimiento->format('d/m/Y') }}</td></tr>
-    <tr><th>Forma de pago</th><td>{{ $cuota->forma_pago?->etiqueta() }}</td></tr>
+    <tr><th>Forma de pago</th><td>{{ ($comprobante->forma_pago ?? $cuota->forma_pago)?->etiqueta() }}</td></tr>
+    @if($comprobante->referencia_pago)
+        <tr><th>Referencia / autorización</th><td>{{ $comprobante->referencia_pago }}</td></tr>
+    @endif
+    @if($comprobante->entidad_pago)
+        <tr><th>Banco / entidad</th><td>{{ $comprobante->entidad_pago }}</td></tr>
+    @endif
+    @if($comprobante->ultimos_digitos_tarjeta)
+        <tr><th>Tarjeta</th><td>Terminada en {{ $comprobante->ultimos_digitos_tarjeta }}</td></tr>
+    @endif
     <tr><th>Importe de la cuota</th><td class="derecha">{{ $venta->moneda->formatear($cuota->monto_cuota) }}</td></tr>
     @if($cuota->monto_mora > 0)
         <tr><th>Mora por atraso</th><td class="derecha">{{ $venta->moneda->formatear($cuota->monto_mora) }}</td></tr>

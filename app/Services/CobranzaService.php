@@ -20,9 +20,9 @@ class CobranzaService
         private ComprobanteService $comprobantes,
     ) {}
 
-    public function registrarPago(Cuota $cuota, float $monto, TipoPago $formaPago, User $usuario): Cuota
+    public function registrarPago(Cuota $cuota, float $monto, TipoPago $formaPago, User $usuario, array $datosPago = []): Cuota
     {
-        return DB::transaction(function () use ($cuota, $monto, $formaPago, $usuario) {
+        return DB::transaction(function () use ($cuota, $monto, $formaPago, $usuario, $datosPago) {
             $cuota = Cuota::lockForUpdate()->findOrFail($cuota->id);
 
             if ($cuota->estaPagada()) {
@@ -55,7 +55,7 @@ class CobranzaService
             // Al quedar pagada, la alerta de esa cuota deja de tener sentido.
             $cuota->alertas()->update(['leida' => true]);
 
-            $this->comprobantes->emitirPorCuota($cuota, $monto, $usuario);
+            $this->comprobantes->emitirPorCuota($cuota, $monto, $usuario, $formaPago, $datosPago);
 
             $this->cerrarVentaSiCorresponde($cuota);
 

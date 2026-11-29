@@ -23,6 +23,17 @@
                     <td>
                         {{ $t->descripcion }}
                         <div class="small text-muted">{{ number_format($t->kilometraje, 0, ',', '.') }} km</div>
+                        @if($t->fotos->isNotEmpty())
+                            <div class="d-flex flex-wrap mt-2" style="gap:6px">
+                                @foreach($t->fotos as $foto)
+                                    <a href="{{ $foto->url }}" target="_blank" rel="noopener" title="{{ $foto->etiqueta }}">
+                                        <img src="{{ $foto->url }}" alt="{{ $foto->etiqueta }}"
+                                             style="width:58px;height:44px;object-fit:cover;border-radius:4px">
+                                    </a>
+                                @endforeach
+                            </div>
+                            <div class="small text-muted">{{ $t->fotos->pluck('etiqueta')->join(' · ') }}</div>
+                        @endif
                     </td>
                     <td>
                         {{ $t->nombre_contacto }}

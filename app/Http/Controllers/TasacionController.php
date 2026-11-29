@@ -12,7 +12,7 @@ class TasacionController extends Controller
 {
     public function index(Request $request)
     {
-        $tasaciones = Tasacion::with('evaluador')
+        $tasaciones = Tasacion::with('evaluador', 'fotos')
             ->when($request->filled('estado'), fn ($q) => $q->where('estado', $request->input('estado')))
             ->orderByDesc('fecha')
             ->paginate(20)

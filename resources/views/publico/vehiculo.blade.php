@@ -26,7 +26,7 @@
                     @endif
                 </div>
             @else
-                <div class="sin-foto"><i class="fas fa-car fa-3x"></i></div>
+                <div class="sin-foto sin-foto-detalle"><i class="fas fa-car-side" aria-hidden="true"></i><span>Fotos disponibles próximamente</span></div>
             @endif
         </div>
 
@@ -127,7 +127,7 @@
                     @if($s->fotoPrincipal)
                         <img src="{{ $s->fotoPrincipal->url }}" class="card-img-top" alt="">
                     @else
-                        <div class="sin-foto"><i class="fas fa-car fa-2x"></i></div>
+                        <div class="sin-foto"><i class="fas fa-car-side" aria-hidden="true"></i></div>
                     @endif
                     <div class="card-body">
                         <h3 class="h6 mb-1">{{ $s->marca }} {{ $s->modelo }} {{ $s->anio }}</h3>

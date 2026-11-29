@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\Moneda;
 use App\Enums\TipoComprobante;
+use App\Enums\TipoPago;
 use App\Models\Comprobante;
 use App\Models\Cuota;
 use App\Models\User;
@@ -35,10 +36,22 @@ class ComprobanteService
         ]);
     }
 
-    public function emitirPorCuota(Cuota $cuota, float $montoCobrado, User $usuario): Comprobante
+    public function emitirPorCuota(Cuota $cuota, float $montoCobrado, User $usuario, TipoPago $formaPago, array $datosPago = []): Comprobante
     {
         $cuota->load('financiamiento.venta.cliente', 'financiamiento.venta.vehiculo');
         $venta = $cuota->financiamiento->venta;
+        $datosElectronicos = match ($formaPago) {
+            TipoPago::EFECTIVO => [],
+            TipoPago::TRANSFERENCIA => [
+                'referencia_pago' => $datosPago['referencia_pago'] ?? null,
+                'entidad_pago' => $datosPago['entidad_pago'] ?? null,
+            ],
+            TipoPago::TARJETA => [
+                'referencia_pago' => $datosPago['referencia_pago'] ?? null,
+                'entidad_pago' => $datosPago['entidad_pago'] ?? null,
+                'ultimos_digitos_tarjeta' => $datosPago['ultimos_digitos_tarjeta'] ?? null,
+            ],
+        };
 
         $comprobante = $this->crear(
             tipo: TipoComprobante::RECIBO_PAGO_CUOTA,
@@ -47,6 +60,10 @@ class ComprobanteService
             usuario: $usuario,
             venta: $venta,
             cuota: $cuota,
+            datosPago: [
+                'forma_pago' => $formaPago,
+                ...$datosElectronicos,
+            ],
         );
 
         return $this->generarPdf($comprobante, 'pdf.recibo-cuota', [
@@ -63,15 +80,17 @@ class ComprobanteService
         Moneda $moneda,
         User $usuario,
         ?Venta $venta = null,
-        ?Cuota $cuota = null
+        ?Cuota $cuota = null,
+        array $datosPago = [],
     ): Comprobante {
-        return DB::transaction(function () use ($tipo, $monto, $moneda, $usuario, $venta, $cuota) {
+        return DB::transaction(function () use ($tipo, $monto, $moneda, $usuario, $venta, $cuota, $datosPago) {
             return Comprobante::create([
                 'numero'        => $this->siguienteNumero($tipo),
                 'tipo'          => $tipo,
                 'fecha_emision' => now()->toDateString(),
                 'monto'         => $monto,
                 'moneda'        => $moneda,
+                ...$datosPago,
                 'venta_id'      => $venta?->id,
                 'cuota_id'      => $cuota?->id,
                 'usuario_id'    => $usuario->id,

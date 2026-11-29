@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\EstadoCuota;
 use App\Enums\EstadoVehiculo;
 use App\Enums\EstadoVenta;
+use App\Enums\Rol;
 use App\Models\Cuota;
 use App\Models\Vehiculo;
 use App\Models\Venta;
@@ -14,6 +15,16 @@ class DashboardController extends Controller
 {
     public function __invoke(FinanciamientoService $financiamiento)
     {
+        $usuario = auth()->user();
+
+        if ($usuario->rol === Rol::CLIENTE) {
+            return redirect()->route('cliente.cuotas');
+        }
+
+        if (! $usuario->esAdministrativo()) {
+            return redirect()->route('vehiculos.index');
+        }
+
         $hoy = now();
         $inicioMes = $hoy->copy()->startOfMonth();
         $finMes = $hoy->copy()->endOfMonth();

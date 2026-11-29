@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Tasacion extends Model
 {
@@ -48,6 +49,11 @@ class Tasacion extends Model
     public function ventaPermuta(): HasOne
     {
         return $this->hasOne(Venta::class, 'tasacion_permuta_id');
+    }
+
+    public function fotos(): HasMany
+    {
+        return $this->hasMany(FotoTasacion::class, 'tasacion_id');
     }
 
     public function getDescripcionAttribute(): string

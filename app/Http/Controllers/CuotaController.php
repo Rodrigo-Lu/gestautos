@@ -100,7 +100,8 @@ class CuotaController extends Controller
             $cuota,
             (float) $request->validated('monto'),
             TipoPago::from($request->validated('forma_pago')),
-            $request->user()
+            $request->user(),
+            $request->safe()->only(['referencia_pago', 'entidad_pago', 'ultimos_digitos_tarjeta'])
         );
 
         return redirect()

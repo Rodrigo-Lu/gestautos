@@ -1,12 +1,37 @@
 @extends('layouts.publico')
 @section('titulo', 'Vehículos disponibles')
 
+@push('estilos')
+<style>
+    .catalog-filter-card { border-radius:14px; }
+    .catalog-filter-card .card-body { padding:1.2rem; }
+    .catalog-filter-title { display:flex; align-items:center; gap:.55rem; margin-bottom:1.2rem!important; color:#1e293b; font-size:1rem; font-weight:750; }
+    .catalog-filter-title i { display:grid; place-items:center; width:32px; height:32px; border-radius:9px; color:#be123c; background:#ffe4e6; }
+    .catalogo-filtros label { display:block; margin-bottom:.4rem; color:#475569!important; font-size:.78rem; font-weight:650; }
+    .catalogo-filtros .form-control,.catalogo-filtros .form-select { min-height:44px; padding:.55rem .75rem; color:#1f2937!important; background-color:#f1f5f9!important; border:1px solid #d8e1eb!important; border-radius:9px; font-size:.86rem; box-shadow:none; }
+    .catalogo-filtros .form-control::placeholder { color:#64748b; opacity:1; }
+    .catalogo-filtros .form-control:focus,.catalogo-filtros .form-select:focus { color:#111827!important; background:#f8fafc!important; border-color:#e11d48!important; box-shadow:0 0 0 3px rgba(225,29,72,.1); }
+    .catalogo-filtros .btn-dark { min-height:44px; padding:.65rem 1rem; border-radius:9px; font-size:.8rem; letter-spacing:.06em; }
+    .catalogo-filtros .btn-link { padding:.6rem .5rem 0; color:#64748b; font-size:.82rem; font-weight:600; text-decoration:none; }
+    .catalogo-filtros .btn-link:hover { color:#be123c; text-decoration:underline; }
+</style>
+@endpush
+
 @section('contenido')
+<section class="catalog-hero mb-4">
+    <div class="catalog-hero-copy">
+        <span class="eyebrow">SELECCIÓN GESTAUTOS</span>
+        <h1>Encontrá tu próximo vehículo.</h1>
+        <p>Opciones revisadas, información clara y asesoría para elegir con confianza.</p>
+    </div>
+    <div class="catalog-hero-stat"><span>{{ $vehiculos->total() }}</span><small>vehículos disponibles</small></div>
+</section>
+
 <div class="row">
     <aside class="col-lg-3 mb-4">
-        <div class="card">
+        <div class="card catalog-filter-card">
             <div class="card-body">
-                <h2 class="h6 mb-3">Buscar</h2>
+                <h2 class="catalog-filter-title"><i class="fas fa-sliders" aria-hidden="true"></i>Filtrar inventario</h2>
                 <form method="GET" class="catalogo-filtros">
                     <div class="mb-3">
                         <input type="text" name="q" value="{{ $filtros['q'] ?? '' }}"
@@ -78,20 +103,25 @@
             @forelse($vehiculos as $v)
                 <div class="col-sm-6 col-lg-4 mb-4">
                     <div class="card h-100 card-vehiculo">
-                        @if($v->fotoPrincipal)
-                            <img src="{{ $v->fotoPrincipal->url }}" class="card-img-top" alt="{{ $v->descripcion_corta }}">
-                        @else
-                            <div class="sin-foto"><i class="fas fa-car fa-2x"></i></div>
-                        @endif
-                        <div class="card-body">
-                            <h2 class="h6 mb-1">{{ $v->marca }} {{ $v->modelo }}</h2>
-                            <p class="small text-muted mb-2">
-                                {{ $v->anio }} &bull; {{ number_format($v->kilometraje, 0, ',', '.') }} km
-                                &bull; {{ $v->transmision->etiqueta() }}
-                            </p>
-                            <p class="h6 mb-0">{{ $v->precioFormateado() }}</p>
+                        <div class="vehicle-media">
+                            <span class="vehicle-status status-disponible">Disponible</span>
+                            @if($v->fotoPrincipal)
+                                <img src="{{ $v->fotoPrincipal->url }}" class="card-img-top" alt="{{ $v->descripcion_corta }}">
+                            @else
+                                <div class="sin-foto"><i class="fas fa-car-side" aria-hidden="true"></i></div>
+                            @endif
                         </div>
-                        <div class="card-footer bg-white border-0">
+                        <div class="card-body">
+                            <h2 class="vehicle-title mb-0">{{ $v->marca }} {{ $v->modelo }}</h2>
+                            <span class="small text-muted">{{ $v->anio }} @if($v->version)&bull; {{ $v->version }}@endif</span>
+                            <p class="vehicle-price mb-0 mt-2">{{ $v->precioFormateado() }}</p>
+                            <div class="vehicle-meta">
+                                <div class="vehicle-meta-item"><i class="fas fa-gauge-high"></i><span><strong>{{ number_format($v->kilometraje, 0, ',', '.') }}</strong>km</span></div>
+                                <div class="vehicle-meta-item"><i class="fas fa-gears"></i><span><strong>{{ $v->transmision->etiqueta() }}</strong>transmisión</span></div>
+                                <div class="vehicle-meta-item"><i class="fas fa-gas-pump"></i><span><strong>{{ $v->combustible->etiqueta() }}</strong>combustible</span></div>
+                            </div>
+                        </div>
+                        <div class="card-footer border-0">
                             <a href="{{ route('catalogo.show', $v) }}" class="btn btn-dark btn-sm w-100 mb-2">Ver detalle</a>
                             @if($v->whatsappLink())
                                 <a href="{{ config('services.whatsapp.registrar_consulta') ? route('whatsapp.redirect', $v) : $v->whatsappLink() }}"

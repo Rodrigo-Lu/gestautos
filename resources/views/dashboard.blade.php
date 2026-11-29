@@ -53,13 +53,13 @@
     <div class="col-lg-8">
         <div class="card">
             <div class="card-header"><h3 class="card-title">Ventas de los últimos 6 meses</h3></div>
-            <div class="card-body"><div class="chart-container" style="height: 300px"><canvas id="ventasPorMes"></canvas></div></div>
+            <div class="card-body"><div class="chart-container dashboard-chart"><canvas id="ventasPorMes"></canvas></div></div>
         </div>
     </div>
     <div class="col-lg-4">
         <div class="card">
             <div class="card-header"><h3 class="card-title">Stock por estado</h3></div>
-            <div class="card-body"><div class="chart-container" style="height: 300px"><canvas id="stockPorEstado"></canvas></div></div>
+            <div class="card-body"><div class="chart-container dashboard-chart"><canvas id="stockPorEstado"></canvas></div></div>
         </div>
     </div>
 </div>
@@ -120,6 +120,10 @@
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.min.js"></script>
 <script>
+    Chart.defaults.color = '#cbd5e1';
+    Chart.defaults.borderColor = 'rgba(148, 163, 184, .16)';
+    Chart.defaults.font.family = 'Inter, ui-sans-serif, system-ui, sans-serif';
+
     const monedaTooltip = (value, moneda) => {
         const decimales = moneda === 'Gs.' ? 0 : 2;
         return moneda + ' ' + new Intl.NumberFormat('es-PY', {
@@ -136,13 +140,17 @@
                 {
                     label: 'Gs.',
                     data: @json($ventasPorMesGs),
-                    backgroundColor: '#007bff',
+                    backgroundColor: '#e11d48',
+                    borderColor: '#fb7185',
+                    borderWidth: 1,
                     borderRadius: 4,
                 },
                 {
                     label: 'USD',
                     data: @json($ventasPorMesUsd),
-                    backgroundColor: '#17a2b8',
+                    backgroundColor: '#38bdf8',
+                    borderColor: '#7dd3fc',
+                    borderWidth: 1,
                     borderRadius: 4,
                 },
             ],
@@ -151,10 +159,26 @@
             maintainAspectRatio: false,
             responsive: true,
             scales: {
-                y: { beginAtZero: true, ticks: { callback: value => new Intl.NumberFormat('es-PY').format(value) } },
+                x: {
+                    ticks: { color: '#64748b', maxRotation: 35, minRotation: 0 },
+                    grid: { color: 'rgba(100,116,139,.10)' },
+                },
+                y: {
+                    beginAtZero: true,
+                    ticks: { color: '#64748b', callback: value => new Intl.NumberFormat('es-PY').format(value) },
+                    grid: { color: 'rgba(100,116,139,.16)' },
+                },
             },
             plugins: {
-                tooltip: { callbacks: { label: context => ' ' + monedaTooltip(context.raw, context.dataset.label) } },
+                legend: { labels: { color: '#334155', usePointStyle: true, pointStyle: 'rectRounded' } },
+                tooltip: {
+                    backgroundColor: '#f8fafc',
+                    titleColor: '#111827',
+                    bodyColor: '#334155',
+                    borderColor: '#cbd5e1',
+                    borderWidth: 1,
+                    callbacks: { label: context => ' ' + monedaTooltip(context.raw, context.dataset.label) },
+                },
             },
         },
     });
@@ -166,14 +190,17 @@
             datasets: [{
                 data: @json($stockData),
                 backgroundColor: @json($stockColors),
-                borderWidth: 2,
-                borderColor: '#fff',
+                borderWidth: 3,
+                borderColor: '#f8fafc',
             }],
         },
         options: {
             maintainAspectRatio: false,
             responsive: true,
-            plugins: { legend: { position: 'bottom' } },
+            plugins: {
+                legend: { position: 'bottom', labels: { color: '#334155', padding: 16, usePointStyle: true, pointStyle: 'rectRounded' } },
+                tooltip: { backgroundColor: '#f8fafc', titleColor: '#111827', bodyColor: '#334155', borderColor: '#cbd5e1', borderWidth: 1 },
+            },
         },
     });
 </script>

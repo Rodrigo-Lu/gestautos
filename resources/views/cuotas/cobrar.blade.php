@@ -45,11 +45,30 @@
                     </div>
                     <div class="form-group mb-0">
                         <label>Forma de pago</label>
-                        <select name="forma_pago" class="form-control">
+                        <select name="forma_pago" id="forma-pago" class="form-control" required>
                             @foreach($formasPago as $valor => $etiqueta)
-                                <option value="{{ $valor }}">{{ $etiqueta }}</option>
+                                <option value="{{ $valor }}" @selected(old('forma_pago', 'EFECTIVO') === $valor)>{{ $etiqueta }}</option>
                             @endforeach
                         </select>
+                    </div>
+                    <div id="datos-electronicos" class="border rounded p-3 mt-3" hidden>
+                        <div class="form-group">
+                            <label id="referencia-label" for="referencia-pago">Número de referencia</label>
+                            <input type="text" name="referencia_pago" id="referencia-pago" class="form-control"
+                                   value="{{ old('referencia_pago') }}" maxlength="100">
+                            <small class="form-text text-muted">Es el número de operación de la transferencia o el código de autorización/voucher del POS.</small>
+                        </div>
+                        <div class="form-group" id="entidad-group">
+                            <label for="entidad-pago">Banco o entidad (opcional)</label>
+                            <input type="text" name="entidad_pago" id="entidad-pago" class="form-control"
+                                   value="{{ old('entidad_pago') }}" maxlength="100">
+                        </div>
+                        <div class="form-group mb-0" id="tarjeta-group">
+                            <label for="ultimos-digitos">Últimos 4 dígitos de la tarjeta</label>
+                            <input type="text" name="ultimos_digitos_tarjeta" id="ultimos-digitos" class="form-control"
+                                   value="{{ old('ultimos_digitos_tarjeta') }}" inputmode="numeric" pattern="[0-9]{4}" maxlength="4">
+                            <small class="form-text text-muted">No ingreses el número completo ni el código de seguridad.</small>
+                        </div>
                     </div>
                 </div>
                 <div class="card-footer">
@@ -60,4 +79,31 @@
         </form>
     </div>
 </div>
+<script>
+    (() => {
+        const forma = document.getElementById('forma-pago');
+        const detalles = document.getElementById('datos-electronicos');
+        const referencia = document.getElementById('referencia-pago');
+        const referenciaLabel = document.getElementById('referencia-label');
+        const entidadGroup = document.getElementById('entidad-group');
+        const digitosGroup = document.getElementById('tarjeta-group');
+        const digitos = document.getElementById('ultimos-digitos');
+
+        function actualizarCamposPago() {
+            const transferencia = forma.value === 'TRANSFERENCIA';
+            const tarjeta = forma.value === 'TARJETA';
+            detalles.hidden = !transferencia && !tarjeta;
+            referencia.required = transferencia || tarjeta;
+            digitos.required = tarjeta;
+            referenciaLabel.textContent = transferencia
+                ? 'Número de referencia de la transferencia'
+                : 'Código de autorización o número de voucher POS';
+            entidadGroup.hidden = !transferencia && !tarjeta;
+            digitosGroup.hidden = !tarjeta;
+        }
+
+        forma.addEventListener('change', actualizarCamposPago);
+        actualizarCamposPago();
+    })();
+</script>
 @endsection

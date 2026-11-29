@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\Moneda;
 use App\Enums\TipoComprobante;
+use App\Enums\TipoPago;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -12,7 +13,8 @@ class Comprobante extends Model
     protected $table = 'comprobantes';
 
     protected $fillable = [
-        'numero', 'tipo', 'fecha_emision', 'monto', 'moneda',
+        'numero', 'tipo', 'fecha_emision', 'monto', 'moneda', 'forma_pago',
+        'referencia_pago', 'entidad_pago', 'ultimos_digitos_tarjeta',
         'ruta_archivo', 'venta_id', 'cuota_id', 'usuario_id',
     ];
 
@@ -23,6 +25,7 @@ class Comprobante extends Model
             'monto'         => 'decimal:2',
             'moneda'        => Moneda::class,
             'tipo'          => TipoComprobante::class,
+            'forma_pago'    => TipoPago::class,
         ];
     }
 

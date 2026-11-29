@@ -32,7 +32,7 @@
 
 <div class="card">
     <div class="card-body table-responsive p-0">
-        <table class="table table-hover mb-0">
+        <table class="table table-hover cuotas-table mb-0">
             <thead>
                 <tr><th>Vence</th><th>Cliente</th><th>Vehículo</th><th>Cuota</th>
                     <th class="text-right">Importe</th><th class="text-right">Saldo</th>
@@ -53,7 +53,7 @@
                         {{ $venta->moneda->formatear($c->mora_hoy) }}
                     </td>
                     <td><span class="badge badge-{{ $c->estado->color() }}">{{ $c->estado->etiqueta() }}</span></td>
-                    <td class="text-right">
+                    <td class="text-right cuotas-actions">
                         @if(! $c->estaPagada())
                             @if($venta->cliente->whatsappTelefono())
                                 <a href="{{ route('cuotas.whatsapp', $c) }}"

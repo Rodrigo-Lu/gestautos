@@ -85,14 +85,23 @@ class Vehiculo extends Model
     {
         return $q
             ->when(filled($f['q'] ?? null), function (Builder $q) use ($f) {
-                $t = '%'.trim($f['q']).'%';
-                $q->where(function (Builder $sub) use ($t) {
-                    $sub->where('marca', 'like', $t)
-                        ->orWhere('modelo', 'like', $t)
-                        ->orWhere('version', 'like', $t)
-                        ->orWhere('codigo_publicacion', 'like', $t)
-                        ->orWhere('numero_chasis', 'like', $t);
-                });
+                $terminos = preg_split('/\s+/u', trim((string) $f['q']), -1, PREG_SPLIT_NO_EMPTY);
+
+                foreach ($terminos as $termino) {
+                    $t = '%'.$termino.'%';
+
+                    $q->where(function (Builder $sub) use ($t, $termino) {
+                        $sub->where('marca', 'like', $t)
+                            ->orWhere('modelo', 'like', $t)
+                            ->orWhere('version', 'like', $t)
+                            ->orWhere('codigo_publicacion', 'like', $t)
+                            ->orWhere('numero_chasis', 'like', $t);
+
+                        if (ctype_digit($termino)) {
+                            $sub->orWhere('anio', (int) $termino);
+                        }
+                    });
+                }
             })
             ->when(filled($f['marca'] ?? null), fn (Builder $q) => $q->where('marca', $f['marca']))
             ->when(filled($f['estado'] ?? null), fn (Builder $q) => $q->where('estado', $f['estado']))
